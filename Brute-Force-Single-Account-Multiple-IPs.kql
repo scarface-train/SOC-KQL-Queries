@@ -1,0 +1,9 @@
+let timeframe = 7d;
+SigninLogs
+| where isnotempty(IPAddress)
+| where TimeGenerated > ago(timeframe)
+| where ResultType != "0"
+| where isnotempty(UserPrincipalName)
+| summarize FailedAttempts = count(), UniqueIp = dcount(IPAddress), Ips = make_set(IPAddress, 99), StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), Apps = make_set(AppDisplayName, 99), FailureReasons = make_set(ResultDescription, 5), Locations = make_set(Location, 99) by UserPrincipalName, bin(TimeGenerated, 24h)
+| where UniqueIp >= 2 and FailedAttempts >= 2
+| order by UniqueIp desc
