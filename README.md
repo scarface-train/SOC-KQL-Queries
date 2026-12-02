@@ -86,6 +86,29 @@ Correlates Microsoft Entra ID sign-in logs with active threat intelligence IP in
 - Analyze indicator confidence and associated tags.
 - Support threat investigation and incident triage.
 
+### 5. Suspicious File Upload Detection – SharePoint, OneDrive & Teams
+
+**File:** `Suspicious-File-Upload-Detection.kql`
+
+**Description:**
+
+Identifies potentially suspicious file uploads and modifications across SharePoint, OneDrive, and Microsoft Teams by monitoring executable, scripting, and installer file extensions.
+
+**Data Source:** `OfficeActivity`
+
+**Detection Objectives:**
+- Identify executable files uploaded to cloud storage.
+- Monitor potentially risky script uploads.
+- Detect installer and code-related package uploads.
+- Monitor file activity across SharePoint, OneDrive, and Teams.
+- Support SOC investigation and suspicious file activity analysis.
+
+**File Categories Monitored:**
+
+- **Tier 1 – Executables:** `.exe`, `.dll`, `.sys`, `.scr`
+- **Tier 2 – Scripts:** `.ps1`, `.bat`, `.vbs`, `.js`
+- **Tier 3 – Installers & Code:** `.msi`, `.jar`, `.py`, `.php`
+
 ## Skills Demonstrated
 
 - KQL Query Development
