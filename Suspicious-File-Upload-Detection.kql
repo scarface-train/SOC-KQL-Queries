@@ -1,0 +1,12 @@
+let LookbackDays = 1d;
+let Tier1 = dynamic([".exe", ".dll", ".scr", ".pif", ".com", ".cpl", ".ocx", ".sys", ".drv"]);
+let Tier2 = dynamic([".ps1", ".psm1", ".psd1", ".bat", ".cmd", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta", ".sh", ".bash"]);
+let Tier3 = dynamic([".msi", ".msp", ".mst", ".jar", ".war", ".ear", ".py", ".rb", ".pl", ".php"]);
+OfficeActivity
+| where TimeGenerated > ago(LookbackDays)
+| where RecordType in ("SharePoint", "SharePointFileOperation", "OneDrive", "OneDriveFileOperation", "MicrosoftTeams")
+| where Operation in ("FileUploaded", "FileSyncUploadedFull", "FileCheckedIn", "FileModifiedExtended", "FileAdded")
+| extend FileExtension = tolower(extract(@"(\.[^.\\/:*?""<>|]+)$", 1, tostring(SourceFileName)))
+| where FileExtension in (array_concat(Tier1, Tier2, Tier3))
+| project TimeGenerated, UserId, Operation, SourceFileName, FileExtension, SiteUrl, ClientIP, UserAgent
+| order by TimeGenerated desc
