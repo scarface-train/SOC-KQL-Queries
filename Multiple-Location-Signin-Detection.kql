@@ -1,0 +1,7 @@
+let timeframe = 30d;
+SigninLogs
+| where TimeGenerated > ago(timeframe)
+| where isnotempty(Location) and isnotempty(IPAddress)
+| summarize LocationCount  = dcount(Location),Locations= make_set(Location),IPs= make_set(IPAddress),FailedCount= countif(ResultType != "0"),SuccessCount= countif(ResultType == "0"),StartTime= min(TimeGenerated),EndTime= max(TimeGenerated)by UserPrincipalName,bin(Timegenerated,1h)
+| where LocationCount >= 2
+| order by LocationCount  desc
