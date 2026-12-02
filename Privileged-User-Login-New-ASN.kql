@@ -1,0 +1,26 @@
+let admins = materialize(
+IdentityInfo
+| summarize arg_max(TimeGenerated, *) by AccountUpn
+| where tostring(AssignedRoles) contains "admin" or tostring(GroupMembership) contains "admin"
+| extend AdminUPN = tolower(AccountUpn)
+| where isnotempty(AdminUPN)
+| distinct AdminUPN
+);
+let known_asns = materialize(
+SigninLogs
+| where TimeGenerated between (ago(14d)..ago(1d))
+| where ResultType == "0"
+| where isnotempty(AutonomousSystemNumber)
+| extend AdminUPN = tolower(UserPrincipalName)
+| where AdminUPN in (admins)
+| distinct AdminUPN, AutonomousSystemNumber
+);
+SigninLogs
+| where TimeGenerated > ago(1d)
+| where ResultType == "0"
+| where isnotempty(AutonomousSystemNumber)
+| extend AdminUPN = tolower(UserPrincipalName)
+| where AdminUPN in (admins)
+| join kind=leftanti known_asns on AdminUPN, AutonomousSystemNumber
+| project TimeGenerated, UserPrincipalName, UserAgent, IPAddress, AutonomousSystemNumber
+| order by TimeGenerated desc
