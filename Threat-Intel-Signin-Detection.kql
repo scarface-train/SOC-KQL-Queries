@@ -1,0 +1,14 @@
+let ThreatIp =
+ThreatIntelIndicators
+| where TimeGenerated > ago(30d)
+| where IsActive == true
+| where ObservableKey == "ipv4-addr:value"
+| where isnotempty(ObservableValue)
+| extend ThreatIp = tostring(ObservableValue)
+| summarize IndicatorTags = make_set(Tags), Confidence = max(Confidence) by ThreatIp;
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where isnotempty(IPAddress)
+| join kind=inner ThreatIp on $left.IPAddress == $right.ThreatIp
+| project TimeGenerated, UserPrincipalName, IPAddress, Location, AppDisplayName, ResultType, ResultDescription, RiskLevelDuringSignIn, IndicatorTags, Confidence
+| order by Confidence desc, TimeGenerated desc
